@@ -2,121 +2,146 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Máy tính tuổi thông minh</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Máy Tính Tuổi</title>
   <style>
     body {
       font-family: "Segoe UI", sans-serif;
-      background-color: #ffe6f0;
+      background: #fff0f5;
       margin: 0;
       padding: 0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
+      color: #333;
     }
 
     .container {
-      background-color: #fff0f5;
-      border: 2px solid #ffb6c1;
-      border-radius: 12px;
-      padding: 24px;
-      box-shadow: 0 4px 10px rgba(255, 105, 180, 0.3);
-      max-width: 90%;
-      width: 360px;
-      text-align: center;
-      position: relative;
+      max-width: 400px;
+      margin: 40px auto;
+      padding: 20px;
+      background: #ffe3f0;
+      border-radius: 16px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.1);
     }
 
     h2 {
-      color: #d63384;
+      text-align: center;
+      color: #c2185b;
       margin-bottom: 20px;
     }
 
     label {
-      font-size: 16px;
-      color: #333;
+      display: block;
+      margin: 12px 0 6px;
+      font-weight: bold;
+      color: #b6005d;
     }
 
-    input[type="text"],
-    input[type="number"] {
-      padding: 10px;
-      font-size: 16px;
+    input {
       width: 100%;
-      margin-top: 10px;
-      margin-bottom: 12px;
-      border: 1px solid #ffc0cb;
-      border-radius: 6px;
-      background-color: #fff;
-    }
-
-    .result {
+      padding: 10px;
+      border: 2px solid #f8bad1;
+      border-radius: 10px;
       font-size: 16px;
-      color: #444;
-      margin: 10px 0;
+      outline: none;
     }
 
     button {
-      background-color: #ff69b4;
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px;
+      background-color: #ff5ca5;
       color: white;
-      padding: 10px 18px;
-      font-size: 16px;
       border: none;
-      border-radius: 8px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
       cursor: pointer;
-      transition: background-color 0.3s;
-      margin: 5px;
+      transition: 0.2s;
     }
 
     button:hover {
-      background-color: #e754a5;
-    }
-
-    .history {
-      margin-top: 20px;
-      text-align: left;
-      font-size: 14px;
-      color: #555;
-      max-height: 120px;
-      overflow-y: auto;
-    }
-
-    .history-item {
-      margin: 3px 0;
-    }
-
-    .popup {
-      position: absolute;
-      top: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: linear-gradient(to right, #ffe0f0, #fff5fa);
-      color: #b6005d;
-      padding: 14px 22px;
-      border-radius: 12px;
-      font-size: 15px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
-      opacity: 0;
-      transition: opacity 0.4s ease, transform 0.4s ease;
-      z-index: 10;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .popup.show {
-      opacity: 1;
-      transform: translate(-50%, 0);
-      animation: fadeOutMove 2s ease forwards;
-    }
-
-    @keyframes fadeOutMove {
-      0% { opacity: 1; transform: translate(-50%, 0); }
-      100% { opacity: 0; transform: translate(-50%, -20px); }
+      background-color: #e84790;
     }
 
     #xoaTatCa {
+      background-color: #ccc;
+      color: #000;
       display: none;
+    }
+
+    .result {
+      margin-top: 14px;
+      font-size: 17px;
+      color: #b6005d;
+      font-weight: bold;
+    }
+
+    .history {
+      margin-top: 25px;
+      background: #fff9fc;
+      padding: 10px;
+      border-radius: 10px;
+    }
+
+    .history-item {
+      font-size: 15px;
+      padding: 4px 0;
+      border-bottom: 1px dotted #e2a3c0;
+      color: #5d004f;
+    }
+
+    .popup {
+      position: fixed;
+      top: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #ffccdc;
+      color: #8b0059;
+      padding: 10px 20px;
+      border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      font-weight: bold;
+      display: none;
+      z-index: 999;
+    }
+
+    .popup.show {
+      display: block;
+    }
+
+    .popup-center {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      background: linear-gradient(135deg, #ffd6eb, #ffeef8);
+      color: #b6005d;
+      padding: 20px 30px;
+      border-radius: 18px;
+      font-size: 18px;
+      font-weight: bold;
+      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.2);
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.4s ease;
+      text-align: center;
+    }
+
+    .popup-center.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+      pointer-events: auto;
+    }
+
+    @media (max-width: 500px) {
+      .container {
+        margin: 20px;
+        padding: 15px;
+      }
+
+      h2 {
+        font-size: 20px;
+      }
     }
   </style>
 </head>
@@ -141,6 +166,9 @@
     </div>
 
     <div class="popup" id="popupThongBao"></div>
+    <div class="popup-center" id="popupChuyenGia">
+      🎉 <span id="popupNoiDung"></span>
+    </div>
   </div>
 
   <script>
@@ -157,6 +185,7 @@
 
       ketqua.textContent = `${ten} đã ${tuoi} tuổi rồi.`;
       showPopup(`${ten} đã ${tuoi} tuổi rồi.`);
+      showPopupCenter(`${ten} ${tuoi} tuổi rồi đó 🧠`);
 
       let lichsu = JSON.parse(localStorage.getItem("lichSuTuoi")) || [];
       lichsu.unshift({ ten, tuoi });
@@ -164,7 +193,6 @@
       localStorage.setItem("lichSuTuoi", JSON.stringify(lichsu));
       hienThiLichSu();
 
-      // Chỉ hiện nút xoá nếu tên là "duychute"
       document.getElementById("xoaTatCa").style.display = ten === "duychute" ? "inline-block" : "none";
     }
 
@@ -196,9 +224,17 @@
       const popup = document.getElementById("popupThongBao");
       popup.textContent = message;
       popup.classList.add("show");
+      setTimeout(() => popup.classList.remove("show"), 2000);
+    }
+
+    function showPopupCenter(noiDung) {
+      const popup = document.getElementById("popupChuyenGia");
+      const text = document.getElementById("popupNoiDung");
+      text.textContent = noiDung;
+      popup.classList.add("show");
       setTimeout(() => {
         popup.classList.remove("show");
-      }, 2000);
+      }, 3000);
     }
 
     hienThiLichSu();
