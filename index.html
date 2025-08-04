@@ -25,6 +25,7 @@
       max-width: 90%;
       width: 360px;
       text-align: center;
+      position: relative;
     }
 
     h2 {
@@ -63,10 +64,51 @@
       border-radius: 8px;
       cursor: pointer;
       transition: background-color 0.3s;
+      margin: 5px;
     }
 
     button:hover {
       background-color: #e754a5;
+    }
+
+    .history {
+      margin-top: 20px;
+      text-align: left;
+      font-size: 14px;
+      color: #555;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      margin: 3px 0;
+    }
+
+    /* Thông báo nổi */
+    .popup {
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #ffcce6;
+      color: #d63384;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 16px;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 10;
+    }
+
+    .popup.show {
+      opacity: 1;
+      animation: fadeOut 2s ease forwards;
+    }
+
+    @keyframes fadeOut {
+      0% { opacity: 1; }
+      100% { opacity: 0; }
     }
   </style>
 </head>
@@ -77,19 +119,67 @@
     <input type="number" id="tuoi" placeholder="Ví dụ: 16">
     <div class="result" id="ketqua"></div>
     <button onclick="tinhTuoi()">Tính tuổi của bạn</button>
+    <button onclick="xoaLichSu()">Xoá lịch sử</button>
+    <div class="history" id="lichsu">
+      <strong>Lịch sử:</strong>
+      <div id="dsLichSu"></div>
+    </div>
+    <!-- Thông báo nổi -->
+    <div class="popup" id="popupThongBao"></div>
   </div>
 
   <script>
     function tinhTuoi() {
-      const tuoi = document.getElementById("tuoi").value;
+      const tuoi = document.getElementById("tuoi").value.trim();
       const ketqua = document.getElementById("ketqua");
+      const popup = document.getElementById("popupThongBao");
 
       if (tuoi === "") {
         ketqua.textContent = "Vui lòng nhập tuổi.";
-      } else {
-        ketqua.textContent = `Bạn đã ${tuoi} tuổi rồi.`;
+        showPopup("Vui lòng nhập tuổi!");
+        return;
       }
+
+      ketqua.textContent = `Bạn đã ${tuoi} tuổi rồi.`;
+      showPopup(`Bạn đã ${tuoi} tuổi rồi.`);
+
+      // Lưu vào lịch sử
+      let lichsu = JSON.parse(localStorage.getItem("lichSuTuoi")) || [];
+      lichsu.unshift(`Đã nhập ${tuoi} tuổi`);
+      lichsu = lichsu.slice(0, 10); // chỉ giữ 10 mục gần nhất
+      localStorage.setItem("lichSuTuoi", JSON.stringify(lichsu));
+      hienThiLichSu();
     }
+
+    function hienThiLichSu() {
+      const dsLichSu = document.getElementById("dsLichSu");
+      const lichsu = JSON.parse(localStorage.getItem("lichSuTuoi")) || [];
+      dsLichSu.innerHTML = "";
+      lichsu.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "history-item";
+        div.textContent = "✅ " + item;
+        dsLichSu.appendChild(div);
+      });
+    }
+
+    function xoaLichSu() {
+      localStorage.removeItem("lichSuTuoi");
+      hienThiLichSu();
+      showPopup("Đã xoá lịch sử.");
+    }
+
+    function showPopup(message) {
+      const popup = document.getElementById("popupThongBao");
+      popup.textContent = message;
+      popup.classList.add("show");
+      setTimeout(() => {
+        popup.classList.remove("show");
+      }, 2000);
+    }
+
+    // Tải lại lịch sử khi vào trang
+    hienThiLichSu();
   </script>
 </body>
 </html>
