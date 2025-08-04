@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Máy tính tuổi thông minh</title>
   <style>
     body {
@@ -38,6 +38,7 @@
       color: #333;
     }
 
+    input[type="text"],
     input[type="number"] {
       padding: 10px;
       font-size: 16px;
@@ -84,71 +85,87 @@
       margin: 3px 0;
     }
 
-    /* Thông báo nổi */
     .popup {
       position: absolute;
-      top: -20px;
+      top: 10px;
       left: 50%;
       transform: translateX(-50%);
-      background-color: #ffcce6;
-      color: #d63384;
-      padding: 12px 18px;
+      background: linear-gradient(to right, #ffe0f0, #fff5fa);
+      color: #b6005d;
+      padding: 14px 22px;
       border-radius: 12px;
-      font-size: 16px;
-      box-shadow: 0 0 8px rgba(0, 0, 0, 0.2);
+      font-size: 15px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
       opacity: 0;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.4s ease, transform 0.4s ease;
       z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
     .popup.show {
       opacity: 1;
-      animation: fadeOut 2s ease forwards;
+      transform: translate(-50%, 0);
+      animation: fadeOutMove 2s ease forwards;
     }
 
-    @keyframes fadeOut {
-      0% { opacity: 1; }
-      100% { opacity: 0; }
+    @keyframes fadeOutMove {
+      0% { opacity: 1; transform: translate(-50%, 0); }
+      100% { opacity: 0; transform: translate(-50%, -20px); }
+    }
+
+    #xoaTatCa {
+      display: none;
     }
   </style>
 </head>
 <body>
   <div class="container">
     <h2>Máy tính tuổi thông minh</h2>
+
+    <label for="ten">Nhập tên của bạn</label>
+    <input type="text" id="ten" placeholder="Ví dụ: Linh, Duy...">
+
     <label for="tuoi">Nhập tuổi của bạn</label>
     <input type="number" id="tuoi" placeholder="Ví dụ: 16">
+
     <div class="result" id="ketqua"></div>
+
     <button onclick="tinhTuoi()">Tính tuổi của bạn</button>
-    <button onclick="xoaLichSu()">Xoá lịch sử</button>
+    <button id="xoaTatCa" onclick="xoaLichSu()">🗑️ Xoá toàn bộ lịch sử</button>
+
     <div class="history" id="lichsu">
       <strong>Lịch sử:</strong>
       <div id="dsLichSu"></div>
     </div>
-    <!-- Thông báo nổi -->
+
     <div class="popup" id="popupThongBao"></div>
   </div>
 
   <script>
     function tinhTuoi() {
+      const ten = document.getElementById("ten").value.trim().toLowerCase();
       const tuoi = document.getElementById("tuoi").value.trim();
       const ketqua = document.getElementById("ketqua");
-      const popup = document.getElementById("popupThongBao");
 
-      if (tuoi === "") {
-        ketqua.textContent = "Vui lòng nhập tuổi.";
-        showPopup("Vui lòng nhập tuổi!");
+      if (!ten || !tuoi) {
+        ketqua.textContent = "";
+        showPopup("⚠️ Vui lòng nhập tên và tuổi!");
         return;
       }
 
-      ketqua.textContent = `Bạn đã ${tuoi} tuổi rồi.`;
-      showPopup(`Bạn đã ${tuoi} tuổi rồi.`);
+      ketqua.textContent = `${ten} đã ${tuoi} tuổi rồi.`;
+      showPopup(`${ten} đã ${tuoi} tuổi rồi.`);
 
-      // Lưu vào lịch sử
       let lichsu = JSON.parse(localStorage.getItem("lichSuTuoi")) || [];
-      lichsu.unshift(`Đã nhập ${tuoi} tuổi`);
-      lichsu = lichsu.slice(0, 10); // chỉ giữ 10 mục gần nhất
+      lichsu.unshift({ ten, tuoi });
+      lichsu = lichsu.slice(0, 10);
       localStorage.setItem("lichSuTuoi", JSON.stringify(lichsu));
       hienThiLichSu();
+
+      // Chỉ hiện nút xoá nếu tên là "duychute"
+      document.getElementById("xoaTatCa").style.display = ten === "duychute" ? "inline-block" : "none";
     }
 
     function hienThiLichSu() {
@@ -158,15 +175,21 @@
       lichsu.forEach(item => {
         const div = document.createElement("div");
         div.className = "history-item";
-        div.textContent = "✅ " + item;
+        div.textContent = `✅ ${item.ten} đã nhập ${item.tuoi} tuổi`;
         dsLichSu.appendChild(div);
       });
     }
 
     function xoaLichSu() {
+      const ten = document.getElementById("ten").value.trim().toLowerCase();
+      if (ten !== "duychute") {
+        showPopup("🚫 Bạn không có quyền xoá lịch sử!");
+        return;
+      }
+
       localStorage.removeItem("lichSuTuoi");
       hienThiLichSu();
-      showPopup("Đã xoá lịch sử.");
+      showPopup("🗑️ Đã xoá toàn bộ lịch sử!");
     }
 
     function showPopup(message) {
@@ -178,7 +201,6 @@
       }, 2000);
     }
 
-    // Tải lại lịch sử khi vào trang
     hienThiLichSu();
   </script>
 </body>
